@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deneme</title>
+</head>
+<body>
+    <h1>Filtreleme</h1>
+    <input type="text" id="searchInput" placeholder="Ara...">
+
+    <ul id="searchList">
+        <li>Elma</li>
+        <li>Armut</li>
+        <li>Muz</li>
+        <li>Çilek</li>
+        <li>Portakal</li>
+    </ul>
+
+    <script>
+        document.getElementById("searchInput").addEventListener("input", function(){
+            const searchValue = this.value.toLowerCase();
+            const listItems = document.querySelectorAll("#searchList li");
+
+            listItems.forEach(item => {
+                if (item.innerText.toLowerCase().includes(searchValue)){
+                    item.style.display = "list-item";
+                } else {
+                    item.style.display = "none";
+                }
+            });
+        });
+    </script>
+</body>
+</html>

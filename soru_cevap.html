@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Sınav Sistemi</title>
+    <style>
+        /* Genel Stil */
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        h2 {
+            text-align: center;
+        }
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label {
+            font-size: 14px;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            background-color: #f9f9f9;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        .submit-btn {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .submit-btn:hover {
+            background-color: #45a049;
+        }
+        .quiz-container {
+            display: none;
+        }
+        .result {
+            margin-top: 20px;
+            font-size: 18px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Kullanıcı Girişi -->
+    <div class="container" id="login-container">
+        <h2>Kullanıcı Girişi</h2>
+        <div class="input-group">
+            <label for="username">Kullanıcı Adı:</label>
+            <input type="text" id="username" placeholder="Kullanıcı Adınızı Girin" required>
+        </div>
+        <div class="input-group">
+            <label for="password">Şifre:</label>
+            <input type="password" id="password" placeholder="Şifrenizi Girin" required>
+        </div>
+        <button class="submit-btn" onclick="login()">Giriş Yap</button>
+        <p id="login-error" style="color: red; text-align: center; display: none;">Kullanıcı adı veya şifre hatalı!</p>
+    </div>
+
+    <!-- Sınav Alanı -->
+    <div class="container quiz-container" id="quiz-container">
+        <h2>Online Sınav</h2>
+        <form id="quiz-form">
+            <!-- Sorular buraya eklenecek -->
+        </form>
+        <button class="submit-btn" onclick="submitQuiz()">Sonuçları Göster</button>
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        // Kullanıcı adı ve şifre (sadece basit bir örnek için)
+        const correctUsername = "admin";
+        const correctPassword = "1234";
+
+        // Sorular ve seçenekler
+        const questions = [
+            {
+                question: "Türkiye'nin başkenti neresidir?",
+                options: ["İstanbul", "Ankara", "İzmir", "Bursa"],
+                answer: "Ankara"
+            },
+            {
+                question: "Hangi gezegen Güneş Sistemi'nde en büyüğüdür?",
+                options: ["Venüs", "Jüpiter", "Satürn", "Mars"],
+                answer: "Jüpiter"
+            },
+            {
+                question: "HTML açılımı nedir?",
+                options: ["HyperText Markup Language", "HomeText Markup Language", "HighText Markdown Language", "HyperText Machine Language"],
+                answer: "HyperText Markup Language"
+            },
+            {
+                question: "JavaScript hangi tür bir dilidir?",
+                options: ["Programlama Dili", "İşlem Dili", "İşletim Sistemi Dili", "Veritabanı Dili"],
+                answer: "Programlama Dili"
+            },
+            {
+                question: "En yüksek dağ hangisidir?",
+                options: ["Everest", "Kilimanjaro", "Alpler", "Himalaya"],
+                answer: "Everest"
+            }
+        ];
+
+        // Giriş fonksiyonu
+        function login() {
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (username === correctUsername && password === correctPassword) {
+                document.getElementById("login-container").style.display = "none";
+                loadQuiz(); // Sınavı yükle
+                document.getElementById("quiz-container").style.display = "block"; // Sınavı göster
+            } else {
+                document.getElementById("login-error").style.display = "block";
+            }
+        }
+
+        // Soruları eklemek için JavaScript
+        function loadQuiz() {
+            const quizForm = document.getElementById("quiz-form");
+            questions.forEach((q, index) => {
+                const questionHTML = `
+                    <div class="question">
+                        <p>${index + 1}. ${q.question}</p>
+                        <div class="options">
+                            ${q.options.map((option, i) => `
+                                <label>
+                                    <input type="radio" name="question${index}" value="${option}">
+                                    ${option}
+                                </label>
+                                <br>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                quizForm.innerHTML += questionHTML;
+            });
+        }
+
+        // Sonuçları hesaplama ve gösterme
+        function submitQuiz() {
+            let score = 0;
+            questions.forEach((q, index) => {
+                const userAnswer = document.querySelector(`input[name="question${index}"]:checked`);
+                if (userAnswer && userAnswer.value === q.answer) {
+                    score++;
+                }
+            });
+
+            const result = document.getElementById("result");
+            result.innerHTML = `Toplam doğru cevap sayınız: ${score} / ${questions.length}`;
+        }
+    </script>
+</body>
+</html>

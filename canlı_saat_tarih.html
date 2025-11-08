@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canlı saat ve Tarih</title>
+</head>
+<body>
+    <h2 id="clock"></h2>
+
+    <script>
+        function showTime() {
+            const now = new Date();
+            const date = now.toLocaleDateString();
+            const time = now.toLocaleTimeString();
+
+            document.getElementById("clock").innerText = date + "  " + time;
+        }
+        setInterval(showTime, 1000);
+        showTime(); //Sayfa açıldığında direk göster
+    </script>
+</body>
+</html>

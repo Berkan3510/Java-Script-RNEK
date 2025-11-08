@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>Kullanıcı Girişi ve Görev Yönetimi</title>
+<script>
+// Kullanıcı ve görev yönetimi
+let kullanici = null;
+let gorevler = [];
+
+// Sayfa yüklendiğinde
+window.onload = function() {
+    if(localStorage.getItem("kullanici")) {
+        kullanici = JSON.parse(localStorage.getItem("kullanici"));
+        gorevler = JSON.parse(localStorage.getItem("gorevler_" + kullanici.adSoyad)) || [];
+        gösterGorevler();
+        gösterRapor();
+        document.getElementById("girisDiv").style.display = "none";
+        document.getElementById("gorevDiv").style.display = "block";
+        document.getElementById("hosgeldin").textContent = "Hoşgeldin, " + kullanici.adSoyad;
+    }
+}
+
+// Kullanıcı girişi
+function girisYap() {
+    const adSoyad = document.getElementById("adSoyad").value.trim();
+    if(adSoyad === "") {
+        alert("Lütfen ad soyad girin!");
+        return;
+    }
+    kullanici = { adSoyad: adSoyad };
+    localStorage.setItem("kullanici", JSON.stringify(kullanici));
+    gorevler = JSON.parse(localStorage.getItem("gorevler_" + kullanici.adSoyad)) || [];
+    document.getElementById("girisDiv").style.display = "none";
+    document.getElementById("gorevDiv").style.display = "block";
+    document.getElementById("hosgeldin").textContent = "Hoşgeldin, " + kullanici.adSoyad;
+    gösterGorevler();
+    gösterRapor();
+}
+
+// Görev ekleme
+function gorevEkle() {
+    const baslik = document.getElementById("gorevBaslik").value.trim();
+    if(baslik === "") {
+        alert("Görev başlığı boş olamaz!");
+        return;
+    }
+    const yeniGorev = {
+        id: Date.now(),
+        baslik: baslik,
+        durum: "yapılacak"
+    };
+    gorevler.push(yeniGorev);
+    kaydetVeGuncelle();
+    document.getElementById("gorevBaslik").value = "";
+}
+
+// Görevleri göster
+function gösterGorevler(filtre="hepsi") {
+    const liste = document.getElementById("gorevListesi");
+    liste.innerHTML = "";
+    let filtreliGorevler = gorevler;
+    if(filtre !== "hepsi") {
+        filtreliGorevler = gorevler.filter(g => g.durum === filtre);
+    }
+    filtreliGorevler.forEach(g => {
+        const li = document.createElement("li");
+        li.textContent = `${g.baslik} - Durum: ${g.durum} `;
+        
+        // Durum değiştir
+        const durumBtn = document.createElement("button");
+        durumBtn.textContent = "Durum Değiştir";
+        durumBtn.onclick = () => {
+            if(g.durum === "yapılacak") g.durum = "yapılıyor";
+            else if(g.durum === "yapılıyor") g.durum = "yapıldı";
+            else g.durum = "yapılacak";
+            kaydetVeGuncelle();
+        };
+        li.appendChild(durumBtn);
+
+        // Görev sil
+        const silBtn = document.createElement("button");
+        silBtn.textContent = "Sil";
+        silBtn.onclick = () => {
+            gorevler = gorevler.filter(t => t.id !== g.id);
+            kaydetVeGuncelle();
+        };
+        li.appendChild(silBtn);
+
+        liste.appendChild(li);
+    });
+}
+
+// Filtreleme
+function filtrele() {
+    const secilen = document.getElementById("filtre").value;
+    gösterGorevler(secilen);
+}
+
+// Raporlama
+function gösterRapor() {
+    const toplam = gorevler.length;
+    const tamamlanan = gorevler.filter(g => g.durum === "yapıldı").length;
+    document.getElementById("rapor").textContent = `Toplam Görev: ${toplam}, Tamamlanan: ${tamamlanan}`;
+}
+
+// Kaydet ve güncelle
+function kaydetVeGuncelle() {
+    localStorage.setItem("gorevler_" + kullanici.adSoyad, JSON.stringify(gorevler));
+    gösterGorevler(document.getElementById("filtre").value);
+    gösterRapor();
+}
+</script>
+</head>
+<body>
+
+<div id="girisDiv">
+    <h2>Kullanıcı Girişi</h2>
+    <input type="text" id="adSoyad" placeholder="Ad Soyad">
+    <button onclick="girisYap()">Giriş Yap</button>
+</div>
+
+<div id="gorevDiv" style="display:none;">
+    <h2 id="hosgeldin"></h2>
+    <h3>Görev Ekle</h3>
+    <input type="text" id="gorevBaslik" placeholder="Görev Başlığı">
+    <button onclick="gorevEkle()">Ekle</button>
+
+    <h3>Görevler</h3>
+    <label>Filtre: 
+        <select id="filtre" onchange="filtrele()">
+            <option value="hepsi">Hepsi</option>
+            <option value="yapılacak">Yapılacak</option>
+            <option value="yapılıyor">Yapılıyor</option>
+            <option value="yapıldı">Yapıldı</option>
+        </select>
+    </label>
+    <ul id="gorevListesi"></ul>
+
+    <h3>Rapor</h3>
+    <p id="rapor"></p>
+</div>
+
+</body>
+</html>

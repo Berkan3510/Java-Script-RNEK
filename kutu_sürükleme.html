@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kutu Sürükleme</title>
+    <style>
+        #kutu {
+            width: 100px;
+            height: 100px;
+            background-color: brown;
+            margin-bottom: 20px;
+        }
+
+        #hedef {
+            width: 100px;
+            height: 100px;
+            border: 2px dashed gray;
+        }
+    </style>
+</head>
+<body>
+    <div id="kutu" draggable="true"></div>
+    <div id="hedef">Buraya bırak</div>
+    
+    <script>
+
+        const kutu = document.getElementById("kutu");
+        const hedef = document.getElementById("hedef");
+
+        //süsürkleme başladğında
+        kutu.addEventListener("dragstart", function(e){
+            e.dataTransfer.setData("id", e.target.id);
+        });
+
+        hedef.addEventListener("dragover", function(e){
+            e.preventDefault();
+        });
+
+        //Kutu bırakıldığında
+        hedef.addEventListener("drop", function(e){
+            e.preventDefault();
+            const id = e.dataTransfer.getData("id");
+            const kutu = document.getElementById(id);
+            hedef.appendChild(kutu);
+        });
+
+        baslangic.addEventListener("drop", function(e){
+            e.preventDefault();
+            const id = e.dataTransfer.getData("id");
+            const kutu = document.getElementById(id);
+            baslangic.appendChild(kutu);
+        });
+    </script>
+</body>
+</html>
